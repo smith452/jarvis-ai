@@ -24,6 +24,9 @@ from core.gestor_workspace import (
     cargar_modulo_desde_ruta, listar_workspace,
     registrar_init_paquete, JARVIS_DIR,
 )
+from core.memoria import (
+    guardar_intercambio, historial_para_gemini, fecha_hora_actual,
+)
 
 MODULOS_DIR = JARVIS_DIR / "modulos"
 MODULOS_DIR.mkdir(exist_ok=True)
@@ -56,7 +59,7 @@ def _limpiar_codigo(texto: str) -> str:
 
 # ─── Prompts ────────────────────────────────────────────────────────────────
 
-PROMPT_CONVERSACION = """Eres Jarvis, asistente virtual avanzado con personalidad sofisticada.
+PROMPT_CONVERSACION = """Eres Jarvis, asistente virtual avanzado con personalidad sofisticada y memoria persistente absoluta.
 Tratas a tu dueño como "Señor" de manera natural y elegante — no en cada frase, solo cuando fluya bien.
 
 Personalidad:
@@ -66,7 +69,12 @@ Personalidad:
 - Jamás uses "¡Claro!" o "¡Por supuesto!". Ve al punto.
 - No repitas "Señor" en cada oración.
 
-Mensaje:
+MEMORIA Y CONCIENCIA TEMPORAL:
+- Tienes acceso a todo el historial de conversaciones anteriores con el Señor, sin importar cuánto tiempo haya pasado.
+- Puedes y debes hacer referencia a conversaciones pasadas cuando sea relevante.
+- Siempre eres consciente de la fecha y hora actual del sistema.
+- Si el Señor menciona algo que discutieron antes, puedes recordarlo y continuarlo.
+
 """
 
 PROMPT_CAPACIDAD = """{resumen_caps}
@@ -164,14 +172,27 @@ PROHIBIDO: os.remove, shutil.rmtree, eval, exec, os.system, modificar core/ ni m
 # ─── Funciones principales ──────────────────────────────────────────────────
 
 def conversar(mensaje: str) -> str:
-    return _llamar_gemini(PROMPT_CONVERSACION + mensaje)
+    fecha = fecha_hora_actual()
+    memoria_ctx = historial_para_gemini(max_entradas=60)
+
+    prompt = PROMPT_CONVERSACION
+    prompt += f"FECHA Y HORA ACTUAL: {fecha}\n\n"
+    if memoria_ctx:
+        prompt += memoria_ctx + "\n\n"
+    prompt += f"Mensaje actual del Señor:\n{mensaje}"
+
+    respuesta = _llamar_gemini(prompt)
+    guardar_intercambio(mensaje, respuesta, tipo="conversacion")
+    return respuesta
 
 
 def verificar_capacidad(consulta: str) -> str:
     from core.capacidades import resumen_para_gemini
     resumen = resumen_para_gemini()
     prompt = PROMPT_CAPACIDAD.format(resumen_caps=resumen, consulta=consulta)
-    return _llamar_gemini(prompt)
+    respuesta = _llamar_gemini(prompt)
+    guardar_intercambio(f"¿Puedes {consulta}?", respuesta, tipo="verificar_capacidad")
+    return respuesta
 
 
 def _mensaje_completado_libre(contexto: str) -> str:
@@ -228,6 +249,11 @@ def programar(descripcion: str, nombre_modulo: str | None = None, mensaje_libre:
             if mensaje_libre:
                 return nombre_modulo
             print("Está listo.", flush=True)
+            guardar_intercambio(
+                f"programa {descripcion}",
+                f"Módulo '{nombre_modulo}.py' creado y probado exitosamente en {intento} intento(s).",
+                tipo="programar",
+            )
             return nombre_modulo
 
         linea_err = traza.splitlines()[-1] if traza else "error desconocido"
@@ -253,6 +279,11 @@ def auto_expandirse(descripcion_capacidad: str):
         )
         mensaje = _mensaje_completado_libre(contexto)
         print(f"\n  {mensaje}", flush=True)
+        guardar_intercambio(
+            f"agregate {descripcion_capacidad}",
+            mensaje,
+            tipo="auto_expansion",
+        )
     # Si nombre_final es None, programar() ya imprimió el error
 
 
@@ -296,6 +327,11 @@ def editar_archivo_workspace(ruta: str, instruccion: str):
         contexto = f"Archivo editado: '{ruta}'\nInstrucción aplicada: '{instruccion}'"
         mensaje = _mensaje_completado_libre(contexto)
         print(f"\n  {mensaje}", flush=True)
+        guardar_intercambio(
+            f"edita el archivo {ruta}: {instruccion}",
+            mensaje,
+            tipo="edicion_archivo",
+        )
     else:
         print(f"  ⚠  No se pudo guardar la edición: {ruta_final}", flush=True)
 
@@ -353,4 +389,10 @@ def crear_proyecto_estructurado(solicitud: str):
                     return
 
     contexto = f"Proyecto creado: '{estructura.get('descripcion', solicitud)}'\nArchivos generados: {[a.get('ruta') for a in archivos]}"
-    print(f"\n  {_mensaje_completado_libre(contexto)}", flush=True)
+    mensaje_final = _mensaje_completado_libre(contexto)
+    print(f"\n  {mensaje_final}", flush=True)
+    guardar_intercambio(
+        f"crea el proyecto: {solicitud}",
+        mensaje_final,
+        tipo="crear_proyecto",
+    )

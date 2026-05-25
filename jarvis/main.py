@@ -37,6 +37,7 @@ from core.cerebro_fc import ejecutar_con_herramientas
 from core.gestor_workspace import listar_workspace
 from core.capacidades import resumen_para_gemini
 from core.voz import iniciar_escucha_voz, parsear_comando
+from core.memoria import total_entradas, primera_fecha, ultima_fecha, fecha_hora_actual, guardar_intercambio
 
 BANNER = r"""
      _ ___  ____  _   _ ___ ____
@@ -258,6 +259,21 @@ def _hilo_stdin(cola: queue.Queue):
 
 def arrancar():
     print(BANNER)
+
+    # ── Estado de memoria ──────────────────────────────────────
+    hoy = fecha_hora_actual()
+    print(f"  {hoy}")
+    total = total_entradas()
+    if total > 0:
+        primera = primera_fecha()
+        ultima  = ultima_fecha()
+        print(f"  Memoria activa: {total} entradas guardadas")
+        if primera and primera != ultima:
+            print(f"  Primer registro: {primera}")
+        print(f"  Última sesión:  {ultima}")
+    else:
+        print("  Primera sesión — comenzando a construir memoria permanente.")
+    print()
 
     cola_central: queue.Queue = queue.Queue()
 
