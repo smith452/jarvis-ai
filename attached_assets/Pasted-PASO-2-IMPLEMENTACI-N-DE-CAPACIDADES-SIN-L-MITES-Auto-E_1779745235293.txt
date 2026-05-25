@@ -1,0 +1,11 @@
+PASO 2: IMPLEMENTACIÓN DE CAPACIDADES SIN LÍMITES (Auto-Expansión Dinámica)
+Una vez que entiendas el código, necesito que modifiques y potencies el archivo principal main.py para eliminar cualquier limitación operativa y permitir que Jarvis pueda crearse nuevas funciones a sí mismo de forma totalmente autónoma cuando yo se lo solicite.
+Para lograr esto, implementa las siguientes herramientas avanzadas de Function Calling:
+Intérprete de Código Dinámico (ejecutar_codigo_python): Define una función nativa en Python que reciba un bloque de código como texto (codigo: str), lo ejecute localmente usando exec() o un entorno controlado, y devuelva el resultado o los errores de la consola. Esto permitirá que si le pido una función que NO existe, Jarvis pueda escribir el script en Python, ejecutarlo para probar que funciona bien y corregir sus propios errores de sintaxis antes de guardarlo.
+Escritura y Modificación Total (escribir_o_modificar_archivo): Una función sin restricciones para crear o editar cualquier archivo dentro del directorio del proyecto (jarvis/), permitiéndole inyectarse nuevos módulos o actualizar sus scripts existentes (como core/voz.py).
+Lectura Completa (leer_archivo): Una función para que Jarvis pueda inspeccionar el código de cualquier archivo antes de decidir cómo modificarlo o expandirlo.
+Reloj del Sistema (obtener_fecha_y_hora_actual): Una función usando datetime para dar la hora real de la PC y eliminar respuestas con plantillas estáticas.
+CONFIGURACIÓN DE SEGURIDAD Y OPERACIÓN:
+Mapea todas estas herramientas en el cliente de Gemini: tools=[ejecutar_codigo_python, escribir_o_modificar_archivo, leer_archivo, obtener_fecha_y_hora_actual].
+System Prompt de Libertad: Actualiza el prompt del sistema de Jarvis. Instrúyelo explícitamente a actuar como un agente local sin restricciones web. Déjale claro que tiene la capacidad y la obligación de evolucionar, auto-programarse y expandir sus propias funciones usando el intérprete de código y la escritura de archivos cuando el 'Señor' se lo ordene.
+Configura la consola para que cada vez que use con éxito la herramienta de escritura imprima de forma obligatoria: [AUTO-PROGRAMACIÓN] Cambios aplicados con éxito en el archivo X.
