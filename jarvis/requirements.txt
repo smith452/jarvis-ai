@@ -1,0 +1,12 @@
+# Jarvis — Dependencias del proyecto
+# Instalar con: pip install -r requirements.txt
+
+# ── IA / API de Gemini ──────────────────────────────────────
+google-genai
+
+# ── Reconocimiento de voz ───────────────────────────────────
+SpeechRecognition
+pyaudio
+
+# ── Variables de entorno (.env) ─────────────────────────────
+python-dotenv
