@@ -32,6 +32,7 @@ from core.cerebro import (
     programar, conversar, verificar_capacidad,
     auto_expandirse, leer_archivo_workspace,
     editar_archivo_workspace, crear_proyecto_estructurado,
+    recordar_tema,
 )
 from core.cerebro_fc import ejecutar_con_herramientas
 from core.gestor_workspace import listar_workspace
@@ -99,6 +100,23 @@ _TRIGGERS_CAPACIDADES = (
     "cuáles son tus capacidades", "qué sabes hacer", "tus habilidades",
     "qué tienes instalado",
 )
+_TRIGGERS_RECORDAR = (
+    "recuerda ", "recuérdame ", "recuérdame sobre ",
+    "¿recuerdas ", "recuerdas ", "¿te acuerdas ", "te acuerdas ",
+    "¿qué sabes sobre ", "qué sabes sobre ",
+    "¿qué hemos hablado ", "qué hemos hablado ",
+    "busca en tu memoria ", "busca en memoria ",
+    "¿hablamos de ", "hablamos de ", "¿hablamos sobre ", "hablamos sobre ",
+    "¿alguna vez hablamos ", "alguna vez hablamos ",
+    "¿te mencioné ", "te mencioné ", "¿te dije algo sobre ", "te dije algo sobre ",
+    "¿tengo algo guardado ", "tienes algo sobre ", "¿tienes algo sobre ",
+    "resume lo que sabes sobre ", "resume lo que recuerdas ",
+    "¿qué recuerdas de ", "qué recuerdas de ", "¿qué recuerdas sobre ", "qué recuerdas sobre ",
+    "dime lo que sabes sobre ", "cuéntame lo que recuerdas de ",
+    "busca en el historial ", "revisa tu memoria ",
+    "¿en algún momento ", "en algún momento hablamos ",
+    "¿tenemos conversaciones sobre ", "¿hay algo en tu memoria sobre ",
+)
 
 _lock_print = threading.Lock()
 
@@ -155,6 +173,17 @@ def _detectar(texto: str) -> tuple[str, str | None, str | None]:
         if t.startswith(tr):
             return "leer", texto[len(tr):].strip(), None
 
+    for tr in _TRIGGERS_RECORDAR:
+        if t.startswith(tr) or tr in t:
+            # Extraer el tema: todo lo que viene después del trigger
+            if t.startswith(tr):
+                tema = texto[len(tr):].rstrip("?").strip()
+            else:
+                idx = t.index(tr)
+                tema = texto[idx + len(tr):].rstrip("?").strip()
+            # Si no queda tema, usar el texto completo como consulta libre
+            return "recordar", tema or texto, None
+
     for tr in _TRIGGERS_PROGRAMAR:
         if t.startswith(tr):
             return "programar", texto[len(tr):].strip(), None
@@ -203,6 +232,15 @@ def _manejar(texto: str, fuente: str = "texto") -> bool:
         _print(f"\n  Entendido, Señor. Diseñando proyecto...\n{SEP}", reprompt=False)
         crear_proyecto_estructurado(arg1 or texto)
         _print(SEP)
+
+    elif tipo == "recordar":
+        tema = arg1 or texto
+        _print(f"\n  Buscando en memoria: '{tema}'...\n{SEP}", reprompt=False)
+        try:
+            resp = recordar_tema(tema)
+            _print(f"\n{SEP}\n  {resp}\n{SEP}")
+        except Exception as e:
+            _print(f"  ⚠  Error al buscar en memoria: {e}")
 
     elif tipo == "programar":
         if not arg1:

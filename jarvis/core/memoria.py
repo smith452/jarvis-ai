@@ -140,3 +140,21 @@ def ultima_fecha() -> str | None:
     if entradas:
         return entradas[-1].get("fecha_legible")
     return None
+
+
+def historial_completo_para_busqueda() -> str:
+    """
+    Devuelve todo el historial formateado para que Gemini lo analice semánticamente.
+    Se usa exclusivamente para búsquedas y resúmenes por tema.
+    """
+    entradas = cargar_historial_completo()
+    if not entradas:
+        return ""
+
+    lineas = [f"TOTAL DE ENTRADAS EN MEMORIA: {len(entradas)}", ""]
+    for e in entradas:
+        lineas.append(f"[{e.get('fecha_legible', '?')}] ({e.get('tipo', 'conversacion')})")
+        lineas.append(f"Señor: {e.get('usuario', '')}")
+        lineas.append(f"Jarvis: {e.get('jarvis', '')}")
+        lineas.append("")
+    return "\n".join(lineas)

@@ -287,6 +287,37 @@ def auto_expandirse(descripcion_capacidad: str):
     # Si nombre_final es None, programar() ya imprimió el error
 
 
+PROMPT_RECORDAR = """Eres Jarvis, con memoria persistente absoluta. El Señor quiere que busques en tu historial completo de conversaciones.
+
+FECHA Y HORA ACTUAL: {fecha}
+
+HISTORIAL COMPLETO DE CONVERSACIONES:
+{historial}
+
+CONSULTA DEL SEÑOR: "{tema}"
+
+Tu tarea — hazla con precisión quirúrgica:
+1. Analiza semánticamente el historial completo. Busca no solo la palabra exacta, sino también temas relacionados, contexto implícito, sinónimos y cualquier conversación que tenga relevancia con la consulta.
+2. Si encuentras información relevante: resúmela de forma clara y estructurada. Agrupa por subtemas si hay múltiples entradas. Menciona fechas cuando aporten contexto temporal importante.
+3. Si hay muy poca o ninguna información sobre ese tema: dilo con claridad, indica qué temas sí tienes registrados que podrían estar relacionados, y ofrece ayuda.
+4. Sé directo y elegante. Usa "Señor" de forma natural, no en exceso.
+5. Al final, si detectas un patrón o tendencia en las conversaciones sobre ese tema, menciónalo brevemente.
+"""
+
+
+def recordar_tema(tema: str) -> str:
+    """Busca semánticamente en toda la memoria y resume lo que Jarvis sabe sobre un tema."""
+    from core.memoria import historial_completo_para_busqueda
+    historial = historial_completo_para_busqueda()
+    if not historial:
+        return "No tengo entradas en memoria aún, Señor. Esta es nuestra primera sesión."
+    fecha = fecha_hora_actual()
+    prompt = PROMPT_RECORDAR.format(fecha=fecha, historial=historial, tema=tema)
+    respuesta = _llamar_gemini(prompt)
+    guardar_intercambio(f"[BÚSQUEDA EN MEMORIA] {tema}", respuesta, tipo="busqueda_memoria")
+    return respuesta
+
+
 def leer_archivo_workspace(ruta: str) -> str:
     """Lee y devuelve el contenido de un archivo del workspace."""
     exito, contenido = leer_archivo(ruta)
