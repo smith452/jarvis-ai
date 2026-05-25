@@ -173,7 +173,7 @@ PROHIBIDO: os.remove, shutil.rmtree, eval, exec, os.system, modificar core/ ni m
 
 def conversar(mensaje: str) -> str:
     fecha = fecha_hora_actual()
-    memoria_ctx = historial_para_gemini(max_entradas=60)
+    memoria_ctx = historial_para_gemini(max_entradas=6)
 
     prompt = PROMPT_CONVERSACION
     prompt += f"FECHA Y HORA ACTUAL: {fecha}\n\n"

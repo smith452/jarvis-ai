@@ -226,8 +226,17 @@ def ejecutar_con_herramientas(instruccion: str) -> None:
             config=_FC_CONFIG,
         )
 
+        if not respuesta.candidates:
+            print("  ⚠  Gemini devolvió respuesta sin candidatos. Saliendo del bucle FC.", flush=True)
+            break
+
         candidato = respuesta.candidates[0]
         contenido_asistente = candidato.content
+
+        if contenido_asistente is None or not contenido_asistente.parts:
+            print("  ⚠  Respuesta de Gemini sin contenido (content.parts vacío). Saliendo del bucle FC.", flush=True)
+            break
+
         contents.append(contenido_asistente)
 
         function_calls = [
