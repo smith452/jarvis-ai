@@ -36,8 +36,8 @@ class EscuchaVoz:
 
     def _escuchar(self, sr):
         reconocedor = sr.Recognizer()
-        reconocedor.energy_threshold = 300
-        reconocedor.dynamic_energy_threshold = True
+        reconocedor.energy_threshold = 350          # subido desde 300
+        reconocedor.dynamic_energy_threshold = False # apagado: umbral fijo
         reconocedor.pause_threshold = 0.8
 
         print("[Jarvis] Sistema de voz listo — esperando activación ('Jarvis')...", flush=True)
@@ -47,9 +47,14 @@ class EscuchaVoz:
             while True:
                 try:
                     audio = reconocedor.listen(fuente, timeout=4, phrase_time_limit=12)
+
+                    # Debounce físico: pausa antes de enviar a la API
+                    time.sleep(0.5)
+
                     texto = reconocedor.recognize_google(audio, language="es-PE").lower().strip()
 
-                    if not texto:
+                    # Filtro anti-ruido: descartar texto demasiado corto
+                    if not texto or len(texto) < 3:
                         continue
 
                     ahora = time.time()
@@ -58,7 +63,7 @@ class EscuchaVoz:
                         self.activo = True
                         self._ultimo_activacion = ahora
                         texto_limpio = texto.replace(PALABRA_CLAVE, '').strip().lstrip(',. ')
-                        if texto_limpio:
+                        if texto_limpio and len(texto_limpio) >= 3:
                             self.cola.put(texto_limpio)
                         else:
                             print("[Jarvis] Activo — escuchando...", flush=True)
