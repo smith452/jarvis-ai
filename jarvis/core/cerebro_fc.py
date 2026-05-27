@@ -42,6 +42,9 @@ HERRAMIENTAS ACTIVAS EN TU ENTORNO (úsalas sin restricción cuando el Señor lo
   • escribir_o_modificar_archivo(ruta, contenido) — crea o reemplaza cualquier archivo, incluyendo core/ y main.py.
   • ejecutar_codigo_python(codigo)                — ejecuta Python en tiempo real; úsalo para probar lógica ANTES de guardar.
   • obtener_fecha_y_hora_actual()                 — devuelve la fecha y hora real del sistema local.
+  • abrir_url_en_navegador(url)                   — abre el navegador del Señor en la URL indicada. ÚSALA cuando pida abrir un sitio web.
+  • abrir_aplicacion_windows(nombre_app)          — lanza una app de Windows (Chrome, Edge, Notepad, Spotify, etc.). ÚSALA cuando pida abrir una app.
+  • ejecutar_comando_terminal(comando)            — ejecuta comandos de cmd/shell y devuelve su salida (ipconfig, dir, tasklist, etc.).
 
 PROTOCOLO DE AUTO-PROGRAMACIÓN (seguir siempre en este orden):
   1. leer_archivo() → analiza el estado actual del archivo a modificar.
@@ -176,6 +179,55 @@ def obtener_fecha_y_hora_actual() -> str:
     )
 
 
+def abrir_url_en_navegador(url: str) -> str:
+    """
+    Abre una URL o sitio web en el navegador predeterminado del sistema Windows.
+    Usar cuando el Señor pida navegar a un sitio, abrir Google, YouTube, Gmail, etc.
+
+    Args:
+        url: URL completa o nombre del sitio. Ejemplos: 'https://google.com',
+             'youtube', 'gmail', 'https://github.com', 'wikipedia'.
+
+    Returns:
+        Confirmación de que el navegador fue abierto con la URL indicada.
+    """
+    from core.sistema_os import abrir_url
+    return abrir_url(url)
+
+
+def abrir_aplicacion_windows(nombre_app: str) -> str:
+    """
+    Lanza una aplicación instalada en el sistema operativo Windows del Señor.
+    Usar cuando el Señor pida abrir Chrome, Edge, el bloc de notas, la calculadora,
+    Spotify, Discord, PowerShell, el explorador de archivos, etc.
+
+    Args:
+        nombre_app: Nombre de la aplicación a abrir. Ejemplos: 'chrome', 'edge',
+                    'notepad', 'calc', 'explorer', 'spotify', 'discord', 'powershell'.
+
+    Returns:
+        Confirmación de que la aplicación fue lanzada.
+    """
+    from core.sistema_os import abrir_aplicacion
+    return abrir_aplicacion(nombre_app)
+
+
+def ejecutar_comando_terminal(comando: str) -> str:
+    """
+    Ejecuta un comando en la terminal de Windows (cmd/shell) y devuelve la salida.
+    Usar para ipconfig, ping, dir, tasklist, comandos del sistema, scripts, etc.
+
+    Args:
+        comando: Comando de shell a ejecutar. Ejemplos: 'ipconfig', 'ping google.com',
+                 'dir C:\\Users', 'tasklist', 'systeminfo', 'echo hola'.
+
+    Returns:
+        Salida completa del comando ejecutado, o mensaje de error si falló.
+    """
+    from core.sistema_os import ejecutar_comando_shell
+    return ejecutar_comando_shell(comando)
+
+
 # ─── Cliente FC ──────────────────────────────────────────────────────────────
 
 def _get_fc_client() -> genai.Client:
@@ -195,6 +247,9 @@ _FC_CONFIG = types.GenerateContentConfig(
         escribir_o_modificar_archivo,
         ejecutar_codigo_python,
         obtener_fecha_y_hora_actual,
+        abrir_url_en_navegador,
+        abrir_aplicacion_windows,
+        ejecutar_comando_terminal,
     ],
     max_output_tokens=8192,
 )

@@ -102,14 +102,43 @@ def ejecutar_comando_shell(comando: str) -> str:
         return f"Error al ejecutar comando: {e}"
 
 
+def _limpiar_prefijo(texto: str) -> str:
+    """
+    Elimina prefijos conversacionales comunes antes de analizar el comando.
+    Ej: "Jarvis, abre Chrome" → "abre Chrome"
+        "oye Jarvis abre el bloc" → "abre el bloc"
+    """
+    import re
+    # Quitar "jarvis[,.]?" al inicio con posible espacio
+    limpio = re.sub(r'^(jarvis[,.\s]*)+', '', texto.strip(), flags=re.IGNORECASE).strip()
+    # Quitar vocativos comunes al inicio
+    for vocativo in ("oye ", "por favor ", "necesito que ", "quiero que ", "puedes ", "¿puedes "):
+        if limpio.lower().startswith(vocativo):
+            limpio = limpio[len(vocativo):].strip()
+    return limpio
+
+
 def detectar_y_ejecutar_os(texto: str) -> str | None:
     """
     Analiza el texto y, si detecta un comando de OS, lo ejecuta y retorna
     la respuesta. Retorna None si no es un comando de OS.
+    Maneja prefijos como "Jarvis, abre..." o "oye Jarvis abre...".
     """
-    t = texto.lower().strip()
+    # Probar con el texto original y también con prefijos limpiados
+    for candidato in (texto, _limpiar_prefijo(texto)):
+        resultado = _evaluar_os(candidato)
+        if resultado:
+            return resultado
+    return None
 
-    # ── Navegador por nombre directo ────────────────────────────────────────
+
+def _evaluar_os(texto: str) -> str | None:
+    """Núcleo de detección — recibe texto ya limpio de prefijos."""
+    t = texto.lower().strip()
+    if not t:
+        return None
+
+    # ── Navegador por nombre directo (con `in` para mayor flexibilidad) ─────
     for nombre_sitio, url in _URLS_DIRECTAS.items():
         if f"entra a {nombre_sitio}" in t or f"abre {nombre_sitio}" in t:
             return abrir_url(url)
@@ -132,7 +161,7 @@ def detectar_y_ejecutar_os(texto: str) -> str | None:
     for pfx in _prefijos_app:
         if t.startswith(pfx):
             app = texto[len(pfx):].strip()
-            # Evitar confundir "abre el archivo" con abrir aplicación
+            # Evitar confundir "abre el archivo X.py" con abrir aplicación
             if any(x in app.lower() for x in (".py", ".txt", ".csv", "archivo")):
                 return None
             return abrir_aplicacion(app)

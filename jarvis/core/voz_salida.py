@@ -21,11 +21,11 @@ import threading
 import tempfile
 
 # ── Configuración de voz ─────────────────────────────────────────────────────
-# en-GB-RyanNeural  → voz masculina británica, calmada y precisa (JARVIS-like)
-# en-GB-ThomasNeural → alternativa más grave
-VOZ_PRINCIPAL  = "en-GB-RyanNeural"
-VOZ_RESPALDO   = "en-GB-ThomasNeural"
-VELOCIDAD      = "-5%"       # ligeramente más lento que el defecto (elegante)
+# es-MX-JorgeNeural  → voz masculina mexicana, natural y clara (principal)
+# es-ES-AlvaroNeural → voz masculina española como respaldo
+VOZ_PRINCIPAL  = "es-MX-JorgeNeural"
+VOZ_RESPALDO   = "es-ES-AlvaroNeural"
+VELOCIDAD      = "-8%"       # ligeramente más lento, más peso y autoridad
 VOLUMEN        = "+0%"
 
 _voz_activa: bool = True     # puede apagarse con silenciar()/activar()
