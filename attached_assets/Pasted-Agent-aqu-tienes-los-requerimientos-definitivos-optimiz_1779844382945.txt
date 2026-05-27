@@ -1,0 +1,27 @@
+Agent, aquí tienes los requerimientos definitivos, optimizados y expandidos para la evolución de Jarvis. Procesa primero el rate limiter y luego pasa al desarrollo de la interfaz:
+
+0. Seguridad: Implementa el 'rate limiter' global con back-off exponencial en cerebro.py tal como propusiste.
+
+1. Arquitectura del Hub Visual (GUI): Diseña una interfaz gráfica moderna utilizando una librería robusta para animaciones (como PyQt6/PySide6). Estética premium minimalista, fondo ultra oscuro, bordes limpios y acentos sutiles en neón (estilo Cyberpunk).
+
+2. Núcleo Visual (El Átomo Central): En el centro de la interfaz debe haber una esfera negra tipo 'átomo' con puntos/partículas que se muevan lentamente en estado de reposo.
+
+Flujo de Voz: Cuando el usuario active el micrófono y hable, los puntos del átomo deben detenerse por completo (indicando escucha activa). Al terminar de hablar y pasar a procesar, los puntos deben cambiar de color celeste a color azul neón, ejecutando una animación diferente (más rápida o rotativa), y abajo debe aparecer el texto dinámico: 'Pensando...'.
+
+Flujo de Texto: Cuando el usuario interactúe escribiendo, el átomo no debe pasar por la fase de detenerse; debe saltar directamente de su estado de reposo a la animación azul de procesamiento.
+
+3. Control de Voz e Inputs:
+
+Un botón toggleable (ON/OFF) para el micrófono. Si está en OFF, el hilo de voz se apaga por completo.
+
+Bloqueo de caja de texto: Mientras Jarvis procese una orden o se auto-programe, la entrada de texto se deshabilita para evitar interrupciones.
+
+4. Consola Flotante de Actividad (Widget de Logs): En una esquina de la interfaz, añade un bloque o subventana flotante de estilo terminal. Este bloque debe mostrar en tiempo real las acciones internas de Jarvis: qué archivos está leyendo, qué rutas está analizando y qué cambios exactos está inyectando en el chasis (logs en vivo del sistema).
+
+5. Capacidad de Control del Sistema (OS Control): Integra en su lógica de comandos la capacidad de controlar el sistema operativo local de la PC. Si el usuario le ordena 'Jarvis, entra a Google', 'abre el bloc de notas' o comandos del sistema, Jarvis debe ser capaz de ejecutar esas acciones en la máquina utilizando librerías nativas de Python (como subprocess, os o webbrowser).
+
+6. Auto-gestión de Dependencias (Pip Auto-Installer): Verifica si Jarvis ya tiene la capacidad de descargar e instalar dependencias de Python de forma autónoma. Si detecta que una nueva función o script requiere una librería que no está instalada en el entorno, debe tener la facultad de ejecutar un comando pip install de manera silenciosa en segundo plano antes de intentar correr el código, asegurando que nunca falle por un ModuleNotFoundError. Si no lo tiene implementado de forma robusta, agrégalo ahora.
+
+7. Editor de Código Integrado (IDE Widget): Si es viable dentro de la interfaz, añade un componente de tipo editor/visor de código con resaltado de sintaxis básico. Cuando Jarvis active su modo de auto-programación o modificación de archivos, este widget debe mostrar el código del archivo que se está editando en tiempo real, permitiendo auditar visualmente los cambios estructurales directo en la interfaz sin necesidad de abrir editores externos.
+
+Analiza toda la estructura con estos nuevos pilares, genera el código base para este Hub e indícame el plan detallado para integrarlo con nuestro main.py actual sin romper el backend.

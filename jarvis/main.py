@@ -39,6 +39,8 @@ from core.gestor_workspace import listar_workspace
 from core.capacidades import resumen_para_gemini
 from core.voz import iniciar_escucha_voz, parsear_comando
 from core.memoria import total_entradas, primera_fecha, ultima_fecha, fecha_hora_actual, guardar_intercambio
+from core.sistema_os import detectar_y_ejecutar_os
+from core.pip_auto import ejecutar_con_auto_pip
 
 BANNER = r"""
      _ ___  ____  _   _ ___ ____
@@ -99,6 +101,11 @@ _TRIGGERS_CAPACIDADES = (
     "muestra las capacidades", "lista las capacidades", "qué puedes hacer",
     "cuáles son tus capacidades", "qué sabes hacer", "tus habilidades",
     "qué tienes instalado",
+)
+_TRIGGERS_OS = (
+    "abre ", "entra a ", "navega a ", "ve a la página ",
+    "abre la página ", "busca en google ", "ejecuta el comando ",
+    "corre el comando ", "lanza ", "inicia ",
 )
 _TRIGGERS_RECORDAR = (
     "recuerda ", "recuérdame ", "recuérdame sobre ",
@@ -191,6 +198,11 @@ def _detectar(texto: str) -> tuple[str, str | None, str | None]:
     if t.startswith("crea ") and not any(tr in t for tr in ("crea el proyecto", "crea un proyecto")):
         return "programar", texto[5:].strip(), None
 
+    # Control del sistema operativo (URLs, apps, comandos shell)
+    resultado_os = detectar_y_ejecutar_os(texto)
+    if resultado_os:
+        return "os_control", resultado_os, None
+
     return "conversar", texto.strip(), None
 
 
@@ -264,6 +276,9 @@ def _manejar(texto: str, fuente: str = "texto") -> bool:
             _print(f"\n  Editando '{ruta}'...\n{SEP}", reprompt=False)
             editar_archivo_workspace(ruta, instruccion)
             _print(SEP)
+
+    elif tipo == "os_control":
+        _print(f"\n{SEP}\n  {arg1}\n{SEP}")
 
     elif tipo == "conversar":
         try:

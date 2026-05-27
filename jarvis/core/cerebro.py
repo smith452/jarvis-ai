@@ -10,6 +10,7 @@ Cerebro de Jarvis — Motor Gemini con Auto-corrección, Auto-expansión y Conci
 import os
 import re
 import sys
+import time
 import subprocess
 import traceback
 from pathlib import Path
@@ -44,11 +45,32 @@ def _get_client() -> genai.Client:
     return _client
 
 
-def _llamar_gemini(prompt: str) -> str:
-    return _get_client().models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-    ).text.strip()
+def _llamar_gemini(prompt: str, _max_reintentos: int = 5) -> str:
+    """Llama a Gemini con back-off exponencial ante errores 429/RESOURCE_EXHAUSTED."""
+    demora = 1.0
+    for intento in range(_max_reintentos):
+        try:
+            return _get_client().models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+            ).text.strip()
+        except Exception as exc:
+            msg = str(exc).lower()
+            es_cuota = any(
+                x in msg for x in
+                ("resource_exhausted", "429", "quota", "rate_limit", "rateerror")
+            )
+            if es_cuota and intento < _max_reintentos - 1:
+                print(
+                    f"  ⚠  Cuota de API alcanzada. Esperando {demora:.0f}s "
+                    f"(intento {intento + 1}/{_max_reintentos})...",
+                    flush=True,
+                )
+                time.sleep(demora)
+                demora = min(demora * 2, 60.0)   # tope en 60 s
+                continue
+            raise
+    raise RuntimeError("Gemini no respondió tras varios intentos. Verifique la cuota.")
 
 
 def _limpiar_codigo(texto: str) -> str:

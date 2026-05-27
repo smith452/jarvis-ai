@@ -110,8 +110,9 @@ echo  ║             INSTALACIÓN COMPLETADA               ║
 echo  ╚══════════════════════════════════════════════════╝
 echo.
 echo  Para iniciar Jarvis:
-echo    • Doble clic en  iniciar_jarvis.bat
-echo    • O ejecuta:     python jarvis\main.py
+echo    • GUI  (recomendado): doble clic en  iniciar_jarvis.bat
+echo                          o ejecuta:     python jarvis\main_gui.py
+echo    • Consola clásica:    python jarvis\main.py
 echo.
 echo  Comandos de ejemplo en la consola de Jarvis:
 echo    programa una calculadora con historial

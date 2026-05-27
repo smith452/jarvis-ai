@@ -10,3 +10,6 @@ pyaudio
 
 # ── Variables de entorno (.env) ─────────────────────────────
 python-dotenv
+
+# ── Interfaz gráfica (Hub Visual) ───────────────────────────
+PyQt6
