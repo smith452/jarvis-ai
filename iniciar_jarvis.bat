@@ -1,8 +1,7 @@
 @echo off
 chcp 65001 >nul
-title Jarvis — Asistente Inteligente Autónomo
+title Jarvis — Iniciando Hub Visual...
 
-:: Verificar que existe la API key antes de arrancar
 if not exist "jarvis\.env" (
     echo.
     echo  ERROR: No se encontró jarvis\.env con la API Key.
@@ -22,5 +21,15 @@ if "%CHECK_KEY%"=="" (
     exit /b 1
 )
 
-python jarvis\main.py
-pause
+:: Lanzar el Hub Visual (GUI)
+python jarvis\main_gui.py
+
+:: Si PyQt6 falla, ofrecer modo consola como respaldo
+if errorlevel 1 (
+    echo.
+    echo  ⚠  El Hub Visual no pudo iniciarse.
+    echo  Iniciando modo consola clásico...
+    echo.
+    python jarvis\main.py
+    pause
+)
