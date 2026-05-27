@@ -41,6 +41,7 @@ from core.voz import iniciar_escucha_voz, parsear_comando
 from core.memoria import total_entradas, primera_fecha, ultima_fecha, fecha_hora_actual, guardar_intercambio
 from core.sistema_os import detectar_y_ejecutar_os
 from core.pip_auto import ejecutar_con_auto_pip
+from core.voz_salida import hablar_async, silenciar, activar, esta_activa
 
 BANNER = r"""
      _ ___  ____  _   _ ___ ____
@@ -107,6 +108,14 @@ _TRIGGERS_OS = (
     "abre la página ", "busca en google ", "ejecuta el comando ",
     "corre el comando ", "lanza ", "inicia ",
 )
+_TRIGGERS_SILENCIAR = (
+    "silencia tu voz", "silencia la voz", "cállate", "modo silencio",
+    "apaga tu voz", "apaga la voz", "sin voz", "no hables",
+)
+_TRIGGERS_ACTIVAR_VOZ = (
+    "activa tu voz", "activa la voz", "habla de nuevo", "vuelve a hablar",
+    "enciende tu voz", "enciende la voz", "modo voz",
+)
 _TRIGGERS_RECORDAR = (
     "recuerda ", "recuérdame ", "recuérdame sobre ",
     "¿recuerdas ", "recuerdas ", "¿te acuerdas ", "te acuerdas ",
@@ -143,6 +152,14 @@ def _detectar(texto: str) -> tuple[str, str | None, str | None]:
 
     if t in ("salir", "exit", "quit", "apagar", "cerrar"):
         return "salir", None, None
+
+    for tr in _TRIGGERS_SILENCIAR:
+        if tr in t:
+            return "silenciar_voz", None, None
+
+    for tr in _TRIGGERS_ACTIVAR_VOZ:
+        if tr in t:
+            return "activar_voz", None, None
 
     for tr in _TRIGGERS_WORKSPACE:
         if tr in t:
@@ -210,8 +227,21 @@ def _manejar(texto: str, fuente: str = "texto") -> bool:
     tipo, arg1, arg2 = _detectar(texto)
 
     if tipo == "salir":
+        hablar_async("Hasta luego, Señor.")
         _print("\n  Hasta luego, Señor.", reprompt=False)
         return False
+
+    elif tipo == "silenciar_voz":
+        silenciar()
+        _print(f"\n{SEP}\n  Modo silencio activado, Señor.\n{SEP}")
+        return True
+
+    elif tipo == "activar_voz":
+        activar()
+        msg = "Voz activada. De nuevo a su servicio, Señor."
+        _print(f"\n{SEP}\n  {msg}\n{SEP}")
+        hablar_async(msg)
+        return True
 
     elif tipo == "workspace":
         _print(f"\n{SEP}\n{listar_workspace()}\n{SEP}")
@@ -222,6 +252,7 @@ def _manejar(texto: str, fuente: str = "texto") -> bool:
     elif tipo == "verificar":
         resp = verificar_capacidad(arg1 or texto)
         _print(f"\n{SEP}\n  {resp}\n{SEP}")
+        hablar_async(resp)
 
     elif tipo == "fc":
         instruccion = arg1 or texto
@@ -251,6 +282,7 @@ def _manejar(texto: str, fuente: str = "texto") -> bool:
         try:
             resp = recordar_tema(tema)
             _print(f"\n{SEP}\n  {resp}\n{SEP}")
+            hablar_async(resp)
         except Exception as e:
             _print(f"  ⚠  Error al buscar en memoria: {e}")
 
@@ -279,11 +311,13 @@ def _manejar(texto: str, fuente: str = "texto") -> bool:
 
     elif tipo == "os_control":
         _print(f"\n{SEP}\n  {arg1}\n{SEP}")
+        hablar_async(arg1)
 
     elif tipo == "conversar":
         try:
             respuesta = conversar(arg1 or texto)
             _print(f"\n{SEP}\n  {respuesta}\n{SEP}")
+            hablar_async(respuesta)
         except Exception as e:
             _print(f"  Error al contactar Gemini: {e}")
 

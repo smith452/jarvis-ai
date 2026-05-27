@@ -409,6 +409,8 @@ class VentanaPrincipal(QMainWindow):
         from core.sistema_os import detectar_y_ejecutar_os
 
         # Guardar referencias locales
+        from core.voz_salida import hablar_async, silenciar, activar, esta_activa
+
         self._conversar         = conversar
         self._programar         = programar
         self._verificar         = verificar_capacidad
@@ -422,6 +424,10 @@ class VentanaPrincipal(QMainWindow):
         self._caps              = resumen_para_gemini
         self._parsear_voz       = parsear_comando
         self._os_control        = detectar_y_ejecutar_os
+        self._hablar            = hablar_async
+        self._silenciar_voz     = silenciar
+        self._activar_voz       = activar
+        self._voz_salida_activa = esta_activa
 
         self._construir_ui()
         self._aplicar_tema()
@@ -559,6 +565,13 @@ class VentanaPrincipal(QMainWindow):
         self._btn_mic.setFixedWidth(110)
         self._btn_mic.clicked.connect(self._toggle_mic)
 
+        self._btn_voz_salida = QPushButton("🔊  VOZ ON")
+        self._btn_voz_salida.setObjectName("btnVozSalida")
+        self._btn_voz_salida.setCheckable(True)
+        self._btn_voz_salida.setChecked(True)
+        self._btn_voz_salida.setFixedWidth(110)
+        self._btn_voz_salida.clicked.connect(self._toggle_voz_salida)
+
         self._input = QLineEdit()
         self._input.setObjectName("inputField")
         self._input.setPlaceholderText("Escriba su orden al Señor Jarvis...")
@@ -571,6 +584,7 @@ class VentanaPrincipal(QMainWindow):
         self._btn_send.clicked.connect(self._enviar)
 
         ib_layout.addWidget(self._btn_mic)
+        ib_layout.addWidget(self._btn_voz_salida)
         ib_layout.addWidget(self._input)
         ib_layout.addWidget(self._btn_send)
         root.addWidget(input_bar)
@@ -658,6 +672,18 @@ class VentanaPrincipal(QMainWindow):
                 background-color: #1a0d0d;
                 color: #ff4455;
                 border-color: #3a0d0d;
+            }}
+            #btnVozSalida {{
+                background-color: #0d1220;
+                color: #3388ff;
+                border: 1px solid #0d2040;
+                border-radius: 6px;
+                font-size: 9pt;
+            }}
+            #btnVozSalida:checked {{
+                background-color: #0d1220;
+                color: #3388ff;
+                border-color: #1a3060;
             }}
             QSplitter::handle {{
                 background-color: #1a1a2e;
@@ -758,6 +784,9 @@ class VentanaPrincipal(QMainWindow):
 
     def _on_respuesta(self, texto: str):
         self._chat_agregar("jarvis", texto)
+        # Hablar la respuesta si la voz de salida está activa
+        if self._voz_salida_activa():
+            self._hablar(texto)
         # Si la respuesta contiene código, mostrarlo en el editor
         if "```" in texto or "def " in texto or "class " in texto:
             self._editor.mostrar_codigo("<respuesta>", texto)
@@ -804,6 +833,14 @@ class VentanaPrincipal(QMainWindow):
     def _toggle_mic(self, checked: bool):
         self._mic_activo = checked
         self._btn_mic.setText("🎙  MIC ON" if checked else "🎙  MIC OFF")
+
+    def _toggle_voz_salida(self, checked: bool):
+        if checked:
+            self._activar_voz()
+            self._btn_voz_salida.setText("🔊  VOZ ON")
+        else:
+            self._silenciar_voz()
+            self._btn_voz_salida.setText("🔇  VOZ OFF")
 
     # ── Helpers de UI ─────────────────────────────────────────────────────────
 

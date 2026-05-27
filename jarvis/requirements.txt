@@ -13,3 +13,7 @@ python-dotenv
 
 # ── Interfaz gráfica (Hub Visual) ───────────────────────────
 PyQt6
+
+# ── Voz de salida (síntesis neural estilo JARVIS) ───────────
+edge-tts
+pygame
